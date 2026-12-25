@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aura Studio • Commande Live</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FBF9F5',
+                        cardborder: '#EBE6DD',
+                        coralstart: '#F17A3A',
+                        coralend: '#F59E56',
+                        whatsapp: '#25D366',
+                        btnstart: '#7C8A8A',
+                        btnend: '#B87266',
+                    },
+                    boxShadow: {
+                        'soft': '0 2px 12px -2px rgba(45, 36, 28, 0.05)',
+                        'sticky': '0 -4px 20px rgba(45, 36, 28, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FBF9F5;
+            color: #1F1B18;
+            -webkit-tap-highlight-color: transparent;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .btn-buylive {
+            background: linear-gradient(90deg, #7C8B8C 0%, #B97367 100%);
+            transition: opacity 0.2s ease, transform 0.1s ease;
+        }
+        .btn-buylive:active {
+            transform: scale(0.98);
+        }
+        .btn-buylive:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .banner-live {
+            background: linear-gradient(90deg, #DC2626 0%, #EF4444 50%, #F97316 100%);
+        }
+        .input-pill {
+            border: 1px solid #E5E0D8;
+            background-color: #FFFFFF;
+            border-radius: 9999px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .input-pill:focus {
+            outline: none;
+            border-color: #B97367;
+            box-shadow: 0 0 0 3px rgba(185, 115, 103, 0.12);
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.25); }
+        }
+        .live-dot {
+            animation: pulse-dot 1.4s infinite ease-in-out;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FBF9F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8D1C7;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <!-- Conteneur Mobile-First centré -->
+    <div class="w-full max-w-md min-h-screen bg-cream flex flex-col relative pb-44">
+
+        <!-- 1. EN-TÊTE (HEADER) -->
+        <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur-md border-b border-cardborder px-4 py-3 flex items-center justify-between">
+            <div class="bg-white border border-cardborder rounded-full px-3 py-1.5 flex items-center gap-2 shadow-soft">
+                <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-[#E86F2C] to-[#F59E56] flex items-center justify-center text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                        <path d="M3 6h18"/>
+                        <path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-sm tracking-tight text-neutral-900">Aura Studio</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openAdminPinModal()" class="bg-white hover:bg-neutral-50 border border-cardborder rounded-full px-3 py-1.5 text-[11px] font-bold text-neutral-600 shadow-soft transition active:scale-95">
+                    Admin
+                </button>
+                <button type="button" onclick="openOrdersModal()" class="relative bg-white hover:bg-neutral-50 border border-cardborder rounded-full px-3.5 py-1.5 text-xs font-bold text-neutral-800 shadow-soft transition active:scale-95 flex items-center gap-1.5">
+                    <span>Commandes</span>
+                    <span id="orders-badge" class="hidden bg-[#E86F2C] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENU PRINCIPAL -->
+        <main class="px-3.5 pt-3.5 space-y-3.5 flex-1">
+
+            <!-- 2. BANNIÈRES EN HAUT -->
+            <div class="space-y-2.5">
+                <!-- Bandeau Live (affiché uniquement si activé par l'Admin) -->
+                <a id="live-banner" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer"
+                   class="hidden banner-live rounded-2xl p-3 text-white flex items-center justify-between shadow-soft active:scale-[0.99] transition">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/25 backdrop-blur-sm flex items-center justify-center shrink-0">
+                            <span class="live-dot w-3.5 h-3.5 rounded-full bg-white"></span>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-sm leading-tight">🔴 EN DIRECT — Rejoindre le live</div>
+                            <div class="text-[11px] text-white/95 mt-0.5">Clique ici pour voir les articles présentés maintenant</div>
+                        </div>
+                    </div>
+                    <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- Bannière WhatsApp obligatoire -->
+                <a id="top-whatsapp-banner" href="#" target="_blank" rel="noopener noreferrer"
+                   class="bg-[#121629] hover:bg-[#1a2038] transition rounded-2xl p-3 text-white flex items-center justify-between shadow-soft active:scale-[0.99]">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-[#25D366]" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm leading-tight">Écris-nous sur WhatsApp !</div>
+                            <div class="text-[11px] text-white/80 mt-0.5 leading-snug"><span class="text-[#25D366] font-bold">IMPORTANT</span> pour qu'on enregistre ton numéro</div>
+                        </div>
+                    </div>
+                    <div class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 3. FORMULAIRE DIRECT (AUCUN CATALOGUE, AUCUNE LISTE D'ARTICLES) -->
+            <form id="order-form" class="bg-[#F6F2EB] border border-cardborder rounded-[24px] p-4 space-y-5 shadow-soft" novalidate>
+
+                <!-- Tes coordonnées -->
+                <div class="space-y-3">
+                    <h2 class="text-base font-bold text-neutral-900 px-1">Tes coordonnées</h2>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="text" id="firstName" placeholder="Prénom *" required class="input-pill w-full px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400">
+                        <input type="text" id="lastName" placeholder="Nom *" required class="input-pill w-full px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400">
+                    </div>
+
+                    <!-- Téléphone / WhatsApp (+225) -->
+                    <div class="relative flex items-center">
+                        <div class="absolute left-3.5 flex items-center gap-1.5 pr-2 border-r border-neutral-200 pointer-events-none">
+                            <span class="text-sm">🇨🇮</span>
+                            <span class="text-xs font-bold text-neutral-700">+225</span>
+                        </div>
+                        <input type="tel" id="phone" inputmode="tel" placeholder="07 XX XX XX XX *" required class="input-pill w-full pl-[82px] pr-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400">
+                    </div>
+
+                    <input type="text" id="pseudo" placeholder="Pseudo TikTok / Instagram (ex: @amina_ci)" class="input-pill w-full px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400">
+
+                    <input type="text" id="note" placeholder="Référence / Note libre (optionnel)" class="input-pill w-full px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400">
+
+                    <!-- Zone de livraison avec tarifs exacts -->
+                    <div class="relative">
+                        <select id="commune" required onchange="updateTotals()" class="input-pill w-full px-4 py-3 pr-10 text-sm text-neutral-900 appearance-none bg-white cursor-pointer">
+                            <option value="" data-fee="0" disabled selected>Zone de livraison *</option>
+                            <optgroup label="1 500 FCFA">
+                                <option value="Abobo" data-fee="1500">Abobo — 1 500 FCFA</option>
+                                <option value="Adjamé" data-fee="1500">Adjamé — 1 500 FCFA</option>
+                                <option value="Attécoubé" data-fee="1500">Attécoubé — 1 500 FCFA</option>
+                                <option value="Bingerville" data-fee="1500">Bingerville — 1 500 FCFA</option>
+                                <option value="Cocody" data-fee="1500">Cocody — 1 500 FCFA</option>
+                                <option value="Koumassi" data-fee="1500">Koumassi — 1 500 FCFA</option>
+                                <option value="Marcory" data-fee="1500">Marcory — 1 500 FCFA</option>
+                                <option value="Plateau" data-fee="1500">Plateau — 1 500 FCFA</option>
+                                <option value="Port-Bouët" data-fee="1500">Port-Bouët — 1 500 FCFA</option>
+                                <option value="Treichville" data-fee="1500">Treichville — 1 500 FCFA</option>
+                                <option value="Yopougon" data-fee="1500">Yopougon — 1 500 FCFA</option>
+                            </optgroup>
+                            <optgroup label="2 000 FCFA">
+                                <option value="Abobo N'Dotré" data-fee="2000">Abobo N'Dotré — 2 000 FCFA</option>
+                                <option value="Abobo Paris Village" data-fee="2000">Abobo Paris Village — 2 000 FCFA</option>
+                                <option value="Abobodoumé" data-fee="2000">Abobodoumé — 2 000 FCFA</option>
+                                <option value="Anyama" data-fee="2000">Anyama — 2 000 FCFA</option>
+                                <option value="Bingerville Akandjé" data-fee="2000">Bingerville Akandjé — 2 000 FCFA</option>
+                                <option value="Bingerville Anan" data-fee="2000">Bingerville Anan — 2 000 FCFA</option>
+                                <option value="Gonzague" data-fee="2000">Gonzague — 2 000 FCFA</option>
+                                <option value="Songon (limite Brimbresso)" data-fee="2000">Songon (limite Brimbresso) — 2 000 FCFA</option>
+                                <option value="Vridi" data-fee="2000">Vridi — 2 000 FCFA</option>
+                            </optgroup>
+                            <optgroup label="2 500 FCFA">
+                                <option value="Grand-Bassam" data-fee="2500">Grand-Bassam — 2 500 FCFA</option>
+                                <option value="Songon (après Brimbresso)" data-fee="2500">Songon (après Brimbresso) — 2 500 FCFA</option>
+                            </optgroup>
+                            <optgroup label="Expédition (intérieur du pays)">
+                                <option value="Expédition (1 500 FCFA + frais compagnie)" data-fee="1500">Expédition (1 500 FCFA + frais de la compagnie de transport)</option>
+                            </optgroup>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-neutral-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <input type="text" id="landmark" placeholder="Quartier / Précisions d'adresse *" required class="input-pill w-full px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400">
+                </div>
+
+                <!-- Séparateur pointillé -->
+                <div class="border-t-2 border-dashed border-[#DED7CD]"></div>
+
+                <!-- 4. SECTION : 2 PHOTOS OBLIGATOIRES -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between px-1">
+                        <h2 class="text-base font-bold text-neutral-900">2 photos obligatoires</h2>
+                        <span class="text-[11px] font-semibold bg-[#E86F2C]/10 text-[#E86F2C] px-2.5 py-0.5 rounded-full">Requis</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <!-- Photo 1 : Article -->
+                        <div class="flex flex-col">
+                            <input type="file" id="photo-article" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'article')">
+                            <label id="dropzone-article" for="photo-article" class="cursor-pointer bg-white border-2 border-dashed border-[#D8D1C7] hover:border-[#E86F2C] rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[145px] transition relative overflow-hidden">
+                                <div id="placeholder-article" class="flex flex-col items-center gap-1.5">
+                                    <div class="w-10 h-10 rounded-full bg-cream border border-cardborder flex items-center justify-center text-neutral-600">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        </svg>
+                                    </div>
+                                    <span class="text-xs font-bold text-neutral-800 leading-tight">1. Capture de l'article</span>
+                                    <span class="text-[10px] text-neutral-500 leading-tight">Photo du live</span>
+                                </div>
+                                <img id="preview-article" src="" alt="Aperçu article" class="hidden absolute inset-0 w-full h-full object-cover">
+                            </label>
+                            <button type="button" id="remove-article" onclick="removeImage('article')" class="hidden mt-1.5 text-[11px] font-semibold text-red-600 hover:underline self-center">Changer</button>
+                        </div>
+
+                        <!-- Photo 2 : Dépôt -->
+                        <div class="flex flex-col">
+                            <input type="file" id="photo-deposit" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'deposit')">
+                            <label id="dropzone-deposit" for="photo-deposit" class="cursor-pointer bg-white border-2 border-dashed border-[#D8D1C7] hover:border-[#25D366] rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[145px] transition relative overflow-hidden">
+                                <div id="placeholder-deposit" class="flex flex-col items-center gap-1.5">
+                                    <div class="w-10 h-10 rounded-full bg-cream border border-cardborder flex items-center justify-center text-neutral-600">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                        </svg>
+                                    </div>
+                                    <span class="text-xs font-bold text-neutral-800 leading-tight">2. Capture du dépôt</span>
+                                    <span class="text-[10px] text-neutral-500 leading-tight">Preuve 2 000 FCFA</span>
+                                </div>
+                                <img id="preview-deposit" src="" alt="Aperçu dépôt" class="hidden absolute inset-0 w-full h-full object-cover">
+                            </label>
+                            <button type="button" id="remove-deposit" onclick="removeImage('deposit')" class="hidden mt-1.5 text-[11px] font-semibold text-red-600 hover:underline self-center">Changer</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Encadré Dépôt de validation obligatoire : 2 000 FCFA -->
+                <div class="bg-white border border-cardborder rounded-2xl p-3.5 space-y-2.5 shadow-soft">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-neutral-900">Dépôt de validation obligatoire : 2 000 FCFA</span>
+                        <span class="text-[10px] font-bold bg-[#1C8A4B]/10 text-[#1C8A4B] px-2 py-0.5 rounded-full">Obligatoire</span>
+                    </div>
+                    <p class="text-[11px] text-neutral-600 leading-relaxed">
+                        Effectue ton dépôt de <strong>2 000 FCFA</strong> via <strong>Wave</strong>, <strong>Orange Money</strong> ou <strong>MTN MoMo</strong> sur le <strong>+225 07 10 364 754</strong>, puis joins la capture ci-dessus.
+                    </p>
+                    <label class="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+                        <input type="checkbox" id="deposit-checkbox" class="mt-0.5 w-4 h-4 rounded border-neutral-300 accent-[#E86F2C] shrink-0">
+                        <span class="text-[11px] font-semibold text-neutral-800 leading-snug">
+                            Je confirme avoir effectué le dépôt de validation obligatoire de 2 000 FCFA et joint sa capture d'écran.
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Mention claire et insistante pour WhatsApp -->
+                <div class="bg-[#FFF8EB] border border-[#F3D9A4] rounded-2xl p-3.5 flex items-start gap-3">
+                    <div class="w-6 h-6 rounded-full bg-[#25D366] flex items-center justify-center shrink-0 mt-0.5 text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.06L2 22l5.06-1.38C8.52 21.5 10.21 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                        </svg>
+                    </div>
+                    <p class="text-[11px] text-neutral-800 leading-relaxed">
+                        <strong>Merci de confirmer aussi sur WhatsApp après validation !</strong> C'est indispensable pour que nous puissions enregistrer ton numéro WhatsApp, valider ton colis et organiser ta livraison dès demain.
+                    </p>
+                </div>
+
+                <!-- Zone de message d'erreur (incluant stock épuisé) -->
+                <div id="form-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-2xl px-4 py-3 text-center leading-snug"></div>
+            </form>
+        </main>
+
+        <!-- 5. BARRE FIXE EN BAS (STICKY FOOTER) -->
+        <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-cream/95 backdrop-blur-md border-t border-cardborder shadow-sticky px-4 pt-3 pb-3">
+            <label class="flex items-start gap-2.5 cursor-pointer mb-2.5 select-none">
+                <input type="checkbox" id="terms-checkbox" class="mt-0.5 w-4 h-4 rounded border-neutral-300 accent-[#B97367] shrink-0">
+                <span class="text-[11px] text-neutral-700 leading-snug">
+                    J'accepte les CGV et je m'engage à confirmer ma commande sur <span class="underline font-semibold text-[#1C8A4B]">WhatsApp</span> pour l'enregistrement de mon numéro.
+                </span>
+            </label>
+
+            <div class="flex items-center justify-between gap-3">
+                <div class="shrink-0">
+                    <div id="footer-amount" class="text-lg font-extrabold text-neutral-900 leading-none">2 000 FCFA</div>
+                    <div id="footer-delivery-label" class="text-[10.5px] font-medium text-neutral-500 mt-1">Dépôt 2 000 F + livraison</div>
+                </div>
+
+                <button type="button" id="submit-btn" onclick="submitOrder()" class="btn-buylive flex-1 text-white font-bold text-sm py-3.5 px-5 rounded-full shadow-md text-center">
+                    Valider ma commande
+                </button>
+            </div>
+
+            <div class="mt-2 flex items-center justify-between text-[10px] text-neutral-500">
+                <span class="flex items-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-[#1C8A4B]" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm-3 5a3 3 0 016 0v3H9V7z"/>
+                    </svg>
+                    Aura Studio • Abidjan
+                </span>
+                <button type="button" onclick="openAdminPinModal()" class="underline hover:text-neutral-800">Admin</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 6. MODAL CONFIRMATION COMMANDE (AVEC BOUTON WHATSAPP PRÉ-REMPLI) -->
+    <div id="success-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-[28px] w-full max-w-sm p-6 text-center shadow-2xl">
+            <div class="w-16 h-16 mx-auto rounded-full bg-[#1C8A4B]/10 flex items-center justify-center mb-4">
+                <svg class="w-9 h-9 text-[#1C8A4B]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-extrabold text-neutral-900">Commande enregistrée !</h3>
+            <p class="text-xs text-neutral-600 mt-1">Merci ! Votre commande est prise en compte pour une livraison prévue <strong>demain</strong>.</p>
+
+            <div class="bg-[#FBF9F5] border border-cardborder rounded-2xl p-3 my-4 text-left text-xs space-y-1">
+                <div class="flex justify-between"><span class="text-neutral-500">Client :</span><span id="modal-client" class="font-bold text-neutral-800"></span></div>
+                <div class="flex justify-between"><span class="text-neutral-500">Téléphone :</span><span id="modal-phone" class="font-bold text-neutral-800"></span></div>
+                <div class="flex justify-between"><span class="text-neutral-500">Zone :</span><span id="modal-commune" class="font-bold text-neutral-800 text-right max-w-[60%]"></span></div>
+                <div class="flex justify-between"><span class="text-neutral-500">Dépôt :</span><span class="font-bold text-neutral-800">2 000 FCFA</span></div>
+                <div class="flex justify-between"><span class="text-neutral-500">Livraison :</span><span id="modal-delivery" class="font-bold text-neutral-800"></span></div>
+                <div class="flex justify-between pt-1 border-t border-dashed border-[#DED7CD]"><span class="text-neutral-500">Total :</span><span id="modal-amount" class="font-extrabold text-[#E86F2C]"></span></div>
+            </div>
+
+            <p class="text-xs text-neutral-800 font-semibold mb-3">
+                Dernière étape <span class="text-[#1C8A4B]">OBLIGATOIRE</span> : clique sur le bouton vert ci-dessous pour confirmer sur WhatsApp et enregistrer ton numéro !
+            </p>
+
+            <a id="modal-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
+               class="w-full bg-[#25D366] hover:bg-[#1ebe5a] active:scale-[0.98] transition text-white font-bold text-sm py-3.5 px-4 rounded-full flex items-center justify-center gap-2 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+                Confirmer sur WhatsApp
+            </a>
+
+            <button type="button" onclick="closeSuccessModal()" class="mt-3 text-xs font-semibold text-neutral-500 hover:text-neutral-800 py-2">
+                Fermer
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL HISTORIQUE CLIENT -->
+    <div id="orders-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center">
+        <div class="bg-[#FBF9F5] w-full max-w-md rounded-t-[28px] sm:rounded-[28px] max-h-[85vh] flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-cardborder flex items-center justify-between bg-white rounded-t-[28px]">
+                <h3 class="font-extrabold text-base text-neutral-900">Mes commandes récentes</h3>
+                <button type="button" onclick="closeOrdersModal()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-neutral-600 hover:bg-neutral-200 transition">✕</button>
+            </div>
+            <div id="orders-list" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL CODE PIN ADMIN -->
+    <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-[28px] w-full max-w-xs p-6 text-center shadow-2xl space-y-4">
+            <h3 class="text-lg font-extrabold text-neutral-900">Accès Administratrice</h3>
+            <p class="text-xs text-neutral-500">Entre ton code PIN pour gérer le Live, le stock global et les commandes.</p>
+            <input type="password" id="admin-pin-input" inputmode="numeric" placeholder="Code PIN" class="input-pill w-full px-4 py-3 text-center text-lg font-bold tracking-widest">
+            <div id="admin-pin-error" class="hidden text-xs text-red-600 font-semibold">Code PIN incorrect.</div>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeAdminPinModal()" class="flex-1 bg-neutral-100 text-neutral-700 font-bold text-sm py-3 rounded-full">Annuler</button>
+                <button type="button" onclick="verifyAdminPin()" class="flex-1 btn-buylive text-white font-bold text-sm py-3 rounded-full">Entrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ESPACE ADMINISTRATRICE -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center">
+        <div class="bg-[#FBF9F5] w-full max-w-md rounded-t-[28px] sm:rounded-[28px] h-[90vh] flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-cardborder flex items-center justify-between bg-white rounded-t-[28px]">
+                <div>
+                    <h3 class="font-extrabold text-base text-neutral-900">Admin • Aura Studio</h3>
+                    <p class="text-[11px] text-neutral-500">Contrôle temps réel (invisible côté client)</p>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-cream flex items-center justify-center text-neutral-600 hover:bg-neutral-200 transition">✕</button>
+            </div>
+
+            <!-- Onglets Admin -->
+            <div class="flex bg-white border-b border-cardborder px-2 pt-2 gap-1 text-xs font-bold">
+                <button type="button" onclick="switchAdminTab('stock')" id="tab-stock" class="flex-1 py-2.5 rounded-t-xl border-b-2 border-[#E86F2C] text-[#E86F2C]">Stock & Live</button>
+                <button type="button" onclick="switchAdminTab('orders')" id="tab-orders" class="flex-1 py-2.5 rounded-t-xl border-b-2 border-transparent text-neutral-500">Commandes</button>
+            </div>
+
+            <div class="p-4 overflow-y-auto flex-1 space-y-4">
+                <!-- ONGLET 1 : STOCK GLOBAL & LIVE -->
+                <div id="admin-panel-stock" class="space-y-4">
+                    <!-- Stock global invisible -->
+                    <div class="bg-white border border-cardborder rounded-2xl p-4 space-y-3 shadow-soft">
+                        <div>
+                            <div class="text-sm font-extrabold text-neutral-900">Stock global du Live</div>
+                            <div class="text-[11px] text-neutral-500">Les clients ne voient jamais ce chiffre. À 0, les commandes sont bloquées.</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="admin-global-stock" min="0" placeholder="Ex: 5" class="input-pill flex-1 px-4 py-2.5 text-sm font-bold text-center">
+                            <button type="button" onclick="saveGlobalStock()" class="btn-buylive text-white font-bold text-xs px-5 py-3 rounded-full shrink-0">
+                                Enregistrer
+                            </button>
+                        </div>
+                        <div id="admin-stock-feedback" class="hidden text-[11px] font-bold text-[#1C8A4B] text-center">Stock mis à jour !</div>
+                    </div>
+
+                    <!-- Bandeau Live -->
+                    <div class="bg-white border border-cardborder rounded-2xl p-4 space-y-3 shadow-soft">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-sm font-extrabold text-neutral-900">Bandeau « 🔴 EN DIRECT »</div>
+                                <div class="text-[11px] text-neutral-500">Afficher en haut du lien client</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="admin-live-toggle" class="sr-only peer">
+                                <div class="w-11 h-6 bg-neutral-200 rounded-full peer peer-checked:bg-[#DC2626] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-neutral-700 mb-1">Lien du Live TikTok / Instagram</label>
+                            <input type="url" id="admin-live-url" placeholder="https://www.tiktok.com/@toncompte/live" class="input-pill w-full px-3.5 py-2.5 text-xs">
+                        </div>
+                        <button type="button" onclick="saveLiveSettings()" class="w-full btn-buylive text-white font-bold text-xs py-3 rounded-full">
+                            Mettre à jour le Live
+                        </button>
+                        <div id="admin-live-feedback" class="hidden text-[11px] font-bold text-[#1C8A4B] text-center">Paramètres Live enregistrés !</div>
+                    </div>
+                </div>
+
+                <!-- ONGLET 2 : COMMANDES EN TEMPS RÉEL -->
+                <div id="admin-panel-orders" class="hidden space-y-2.5">
+                    <div id="admin-orders-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE & LOGIQUE APPLICATIVE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, onSnapshot, collection, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuration WhatsApp & Admin
+        const WHATSAPP_NUMBER = "2250710364754";
+        const ADMIN_PIN = "2026";
+        const DEPOSIT_FEE = 2000;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // État local synchronisé
+        let globalSettings = {
+            stockRestant: 5,
+            liveActive: false,
+            liveUrl: "https://www.tiktok.com/"
+        };
+        let allOrders = [];
+        let uploadedImages = { article: null, deposit: null };
+
+        // Utilitaire pour construire dynamiquement un lien WhatsApp
+        function buildWhatsAppUrl(text) {
+            return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+        }
+
+        // Initialiser le lien WhatsApp de la bannière du haut
+        document.getElementById('top-whatsapp-banner').href = buildWhatsAppUrl(
+            "Salut Aura Studio ! Je vous écris pour enregistrer mon numéro WhatsApp et suivre ma commande."
+        );
+
+        // Formatage FCFA
+        function formatFCFA(val) {
+            const num = parseInt(val, 10) || 0;
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " FCFA";
+        }
+
+        // Initialisation Firebase
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    // Mode aperçu local sans config Firebase
+                    renderSettingsUI();
+                    renderAdminOrders();
+                    renderClientOrders();
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                listenToRealtimeData();
+            } catch (err) {
+                console.error("Erreur initialisation Firebase:", err);
+            }
+        }
+
+        // Écoute temps réel Firestore (Règle 1 : /artifacts/{appId}/public/data/...)
+        function listenToRealtimeData() {
+            if (!db || !currentUser) return;
+
+            // 1. Paramètres globaux (stockRestant, liveActive, liveUrl)
+            const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'global');
+            onSnapshot(settingsRef, async (snap) => {
+                if (!snap.exists()) {
+                    await setDoc(settingsRef, globalSettings);
+                    return;
+                }
+                globalSettings = { ...globalSettings, ...snap.data() };
+                renderSettingsUI();
+            }, (err) => console.error("Erreur écoute settings:", err));
+
+            // 2. Commandes
+            const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', 'orders');
+            onSnapshot(ordersCol, (snap) => {
+                allOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                allOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderAdminOrders();
+                renderClientOrders();
+                const badge = document.getElementById('orders-badge');
+                if (allOrders.length > 0) {
+                    badge.textContent = allOrders.length;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }, (err) => console.error("Erreur écoute commandes:", err));
+        }
+
+        // Mise à jour de l'interface (bandeau Live + champs Admin uniquement)
+        function renderSettingsUI() {
+            const banner = document.getElementById('live-banner');
+            if (globalSettings.liveActive) {
+                banner.href = globalSettings.liveUrl || "https://www.tiktok.com/";
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const stockInput = document.getElementById('admin-global-stock');
+            if (stockInput && document.activeElement !== stockInput) {
+                stockInput.value = Number(globalSettings.stockRestant ?? 0);
+            }
+
+            const liveToggle = document.getElementById('admin-live-toggle');
+            if (liveToggle) liveToggle.checked = !!globalSettings.liveActive;
+
+            const liveUrlInput = document.getElementById('admin-live-url');
+            if (liveUrlInput && document.activeElement !== liveUrlInput) {
+                liveUrlInput.value = globalSettings.liveUrl || "";
+            }
+        }
+        // Calcul automatique des frais de livraison + dépôt obligatoire de 2 000 FCFA
+        window.updateTotals = function() {
+            const select = document.getElementById('commune');
+            const selectedOption = select.options[select.selectedIndex];
+            const fee = selectedOption ? Number(selectedOption.getAttribute('data-fee') || 0) : 0;
+            const isExpedition = selectedOption && selectedOption.value.startsWith("Expédition");
+            const total = DEPOSIT_FEE + fee;
+
+            document.getElementById('footer-amount').textContent = formatFCFA(total) + (isExpedition ? " +" : "");
+            document.getElementById('footer-delivery-label').textContent = isExpedition
+                ? "2 000 F dépôt + 1 500 F + transport"
+                : (fee > 0 ? `2 000 F dépôt + ${formatFCFA(fee)} livraison` : "Dépôt 2 000 F + livraison");
+        };
+
+        // Upload des 2 photos obligatoires
+        window.handleImageUpload = function(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImages[type] = e.target.result;
+                document.getElementById(`preview-${type}`).src = e.target.result;
+                document.getElementById(`preview-${type}`).classList.remove('hidden');
+                document.getElementById(`placeholder-${type}`).classList.add('hidden');
+                document.getElementById(`remove-${type}`).classList.remove('hidden');
+                const dz = document.getElementById(`dropzone-${type}`);
+                dz.classList.remove('border-dashed', 'border-[#D8D1C7]');
+                dz.classList.add('border-solid', 'border-[#1C8A4B]');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.removeImage = function(type) {
+            uploadedImages[type] = null;
+            document.getElementById(`photo-${type}`).value = "";
+            document.getElementById(`preview-${type}`).classList.add('hidden');
+            document.getElementById(`placeholder-${type}`).classList.remove('hidden');
+            document.getElementById(`remove-${type}`).classList.add('hidden');
+            const dz = document.getElementById(`dropzone-${type}`);
+            dz.classList.add('border-dashed', 'border-[#D8D1C7]');
+            dz.classList.remove('border-solid', 'border-[#1C8A4B]');
+        };
+
+        function showError(msg) {
+            const box = document.getElementById('form-error');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Soumission de la commande avec transaction atomique sur stockRestant
+        window.submitOrder = async function() {
+            document.getElementById('form-error').classList.add('hidden');
+
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const pseudo = document.getElementById('pseudo').value.trim() || "Non précisé";
+            const note = document.getElementById('note').value.trim() || "Aucune note";
+            const select = document.getElementById('commune');
+            const commune = select.value;
+            const deliveryFee = Number(select.options[select.selectedIndex]?.getAttribute('data-fee') || 0);
+            const landmark = document.getElementById('landmark').value.trim();
+            const depositConfirmed = document.getElementById('deposit-checkbox').checked;
+            const termsAccepted = document.getElementById('terms-checkbox').checked;
+
+            if (!firstName || !lastName) return showError("Merci de renseigner ton prénom et ton nom.");
+            if (!phone) return showError("Merci de renseigner ton numéro de téléphone / WhatsApp.");
+            if (!commune) return showError("Merci de choisir ta zone de livraison.");
+            if (!landmark) return showError("Merci d'indiquer ton quartier / précisions d'adresse.");
+            if (!uploadedImages.article || !uploadedImages.deposit) {
+                return showError("Les 2 photos obligatoires (capture de l'article ET capture du dépôt de 2 000 FCFA) doivent être ajoutées.");
+            }
+            if (!depositConfirmed) {
+                return showError("Merci de cocher la confirmation du dépôt de validation obligatoire de 2 000 FCFA.");
+            }
+            if (!termsAccepted) return showError("Merci de cocher la case CGV en bas de page.");
+
+            const fullName = `${firstName} ${lastName}`;
+            const formattedPhone = `+225 ${phone}`;
+            const total = DEPOSIT_FEE + deliveryFee;
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.textContent = "Validation en cours...";
+
+            try {
+                const orderData = {
+                    code: "AS-" + Math.floor(1000 + Math.random() * 9000),
+                    fullName,
+                    phone: formattedPhone,
+                    pseudo,
+                    note,
+                    commune,
+                    landmark,
+                    depositFee: DEPOSIT_FEE,
+                    deliveryFee,
+                    total,
+                    dateLabel: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                    createdAt: Date.now()
+                };
+
+                if (db && currentUser) {
+                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'global');
+                    await runTransaction(db, async (tx) => {
+                        const snap = await tx.get(settingsRef);
+                        const currentStock = snap.exists() ? Number(snap.data().stockRestant ?? 0) : 0;
+                        if (currentStock <= 0) {
+                            throw new Error("OUT_OF_STOCK");
+                        }
+                        tx.set(settingsRef, { stockRestant: currentStock - 1 }, { merge: true });
+                    });
+
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'orders'), orderData);
+                } else {
+                    // Fallback local aperçu
+                    if (Number(globalSettings.stockRestant) <= 0) {
+                        throw new Error("OUT_OF_STOCK");
+                    }
+                    globalSettings.stockRestant = Number(globalSettings.stockRestant) - 1;
+                    allOrders.unshift(orderData);
+                    renderSettingsUI();
+                    renderAdminOrders();
+                    renderClientOrders();
+                }
+
+                // Préparation du lien WhatsApp pré-rempli
+                const isExpedition = commune.startsWith("Expédition");
+                const waText = `Salut Aura Studio, j'ai validé ma commande ! ✨\n\n` +
+                               `👤 *Client :* ${fullName} (${pseudo})\n` +
+                               `📞 *Téléphone :* ${formattedPhone}\n` +
+                               `🚚 *Zone :* ${commune}\n` +
+                               `💳 *Dépôt validation :* ${formatFCFA(DEPOSIT_FEE)}\n` +
+                               `📦 *Livraison :* ${formatFCFA(deliveryFee)}${isExpedition ? " + frais compagnie" : ""}\n` +
+                               `💰 *Total :* ${formatFCFA(total)}${isExpedition ? " + transport" : ""}\n` +
+                               `📍 *Adresse :* ${landmark}\n` +
+                               `📝 *Note :* ${note}\n\n` +
+                               `Merci d'enregistrer mon numéro WhatsApp pour la livraison de demain !`;
+
+                document.getElementById('modal-client').textContent = fullName;
+                document.getElementById('modal-phone').textContent = formattedPhone;
+                document.getElementById('modal-commune').textContent = commune;
+                document.getElementById('modal-delivery').textContent = formatFCFA(deliveryFee) + (isExpedition ? " + transport" : "");
+                document.getElementById('modal-amount').textContent = formatFCFA(total) + (isExpedition ? " + transport" : "");
+                document.getElementById('modal-whatsapp-btn').href = buildWhatsAppUrl(waText);
+                document.getElementById('success-modal').classList.remove('hidden');
+
+                // Reset du formulaire
+                document.getElementById('order-form').reset();
+                removeImage('article');
+                removeImage('deposit');
+                document.getElementById('deposit-checkbox').checked = false;
+                document.getElementById('terms-checkbox').checked = false;
+                updateTotals();
+            } catch (e) {
+                if (e.message === "OUT_OF_STOCK") {
+                    showError("Oh oh, il n'y a plus de produit disponible pour le moment (stock épuisé).");
+                } else {
+                    showError("Une erreur est survenue lors de la validation. Réessaie dans un instant.");
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Valider ma commande";
+            }
+        };
+
+        window.closeSuccessModal = () => document.getElementById('success-modal').classList.add('hidden');
+        window.openOrdersModal = () => document.getElementById('orders-modal').classList.remove('hidden');
+        window.closeOrdersModal = () => document.getElementById('orders-modal').classList.add('hidden');
+
+        function renderClientOrders() {
+            const list = document.getElementById('orders-list');
+            if (!list) return;
+            if (allOrders.length === 0) {
+                list.innerHTML = `<div class="text-center py-10 text-xs text-neutral-500">Aucune commande enregistrée pour l'instant.</div>`;
+                return;
+            }
+            list.innerHTML = allOrders.slice(0, 20).map(o => `
+                <div class="bg-white border border-cardborder rounded-2xl p-3.5 shadow-soft space-y-1.5 text-xs">
+                    <div class="flex justify-between font-bold text-neutral-900">
+                        <span>${o.code || 'CMD'} • ${o.fullName}</span>
+                        <span class="text-[10px] text-neutral-400">${o.dateLabel || ''}</span>
+                    </div>
+                    <div class="text-neutral-600">${o.commune}</div>
+                    <div class="flex justify-between items-center pt-1.5 border-t border-dashed border-[#E5E0D8]">
+                        <span class="font-extrabold text-[#E86F2C]">${formatFCFA(o.total)}</span>
+                        <span class="text-[10px] font-bold bg-[#1C8A4B]/10 text-[#1C8A4B] px-2 py-0.5 rounded-full">Livraison demain</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- ESPACE ADMINISTRATRICE (PIN 2026) ---
+        window.openAdminPinModal = () => {
+            document.getElementById('admin-pin-input').value = "";
+            document.getElementById('admin-pin-error').classList.add('hidden');
+            document.getElementById('admin-pin-modal').classList.remove('hidden');
+        };
+        window.closeAdminPinModal = () => document.getElementById('admin-pin-modal').classList.add('hidden');
+
+        window.verifyAdminPin = () => {
+            const val = document.getElementById('admin-pin-input').value.trim();
+            if (val === ADMIN_PIN) {
+                closeAdminPinModal();
+                document.getElementById('admin-modal').classList.remove('hidden');
+                renderSettingsUI();
+                renderAdminOrders();
+            } else {
+                document.getElementById('admin-pin-error').classList.remove('hidden');
+            }
+        };
+
+        window.closeAdminModal = () => document.getElementById('admin-modal').classList.add('hidden');
+
+        window.switchAdminTab = (tab) => {
+            ['stock', 'orders'].forEach(t => {
+                document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.toggle('border-[#E86F2C]', t === tab);
+                btn.classList.toggle('text-[#E86F2C]', t === tab);
+                btn.classList.toggle('border-transparent', t !== tab);
+                btn.classList.toggle('text-neutral-500', t !== tab);
+            });
+        };
+
+        window.saveGlobalStock = async () => {
+            const val = Math.max(0, parseInt(document.getElementById('admin-global-stock').value, 10) || 0);
+            globalSettings.stockRestant = val;
+            if (db && currentUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'global'), { stockRestant: val }, { merge: true });
+            }
+            const fb = document.getElementById('admin-stock-feedback');
+            fb.classList.remove('hidden');
+            setTimeout(() => fb.classList.add('hidden'), 2000);
+        };
+
+        window.saveLiveSettings = async () => {
+            const active = document.getElementById('admin-live-toggle').checked;
+            const url = document.getElementById('admin-live-url').value.trim() || "https://www.tiktok.com/";
+            globalSettings.liveActive = active;
+            globalSettings.liveUrl = url;
+            renderSettingsUI();
+            if (db && currentUser) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'global'), { liveActive: active, liveUrl: url }, { merge: true });
+            }
+            const fb = document.getElementById('admin-live-feedback');
+            fb.classList.remove('hidden');
+            setTimeout(() => fb.classList.add('hidden'), 2000);
+        };
+
+        function renderAdminOrders() {
+            const el = document.getElementById('admin-orders-list');
+            if (!el) return;
+            if (allOrders.length === 0) {
+                el.innerHTML = `<div class="text-center py-8 text-xs text-neutral-500">Aucune commande reçue pour l'instant.</div>`;
+                return;
+            }
+            el.innerHTML = allOrders.map(o => `
+                <div class="bg-white border border-cardborder rounded-2xl p-3 text-xs space-y-1 shadow-sm">
+                    <div class="flex justify-between font-bold text-neutral-900">
+                        <span>${o.code || 'CMD'} • ${o.fullName}</span>
+                        <span class="text-[#E86F2C]">${formatFCFA(o.total)}</span>
+                    </div>
+                    <div class="text-neutral-600">${o.commune} — ${o.landmark || ''}</div>
+                    <div class="text-[11px] text-neutral-700">Dépôt : ${formatFCFA(o.depositFee ?? 2000)} • Livraison : ${formatFCFA(o.deliveryFee ?? 0)}</div>
+                    <div class="text-neutral-500">📞 ${o.phone} • Pseudo : ${o.pseudo || 'N/A'}</div>
+                    <div class="text-[10px] text-neutral-400 pt-0.5">${o.dateLabel || ''}</div>
+                </div>
+            `).join('');
+        }
+
+        // Démarrage
+        initFirebase();
+    </script>
+</body>
+</html>
